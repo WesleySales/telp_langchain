@@ -1,0 +1,76 @@
+spring:
+  application:
+    name: atendente-restaurante
+  datasource:
+    url: jdbc:h2:file:./data/restaurante;AUTO_SERVER=TRUE
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+# Provedor de modelos (API compatível com OpenAI).
+# Padrão: Ollama local. Para OpenAI/Gemini troque base-url, api-key e nome via variáveis de ambiente.
+modelos:
+  rapido:
+    base-url: ${MODELO_RAPIDO_BASE_URL:http://localhost:11434/v1}
+    api-key: ${MODELO_RAPIDO_API_KEY:ollama}
+    nome: ${MODELO_RAPIDO_NOME:llama3.2}
+    temperatura: ${MODELO_RAPIDO_TEMPERATURA:0.3}
+  forte:
+    base-url: ${MODELO_FORTE_BASE_URL:http://localhost:11434/v1}
+    api-key: ${MODELO_FORTE_API_KEY:ollama}
+    nome: ${MODELO_FORTE_NOME:qwen2.5:14b}
+    temperatura: ${MODELO_FORTE_TEMPERATURA:0.3}
+  timeout-segundos: ${MODELO_TIMEOUT_SEGUNDOS:120}
+  log-requisicoes: ${MODELO_LOG_REQUISICOES:false}
+
+atendente:
+  janela-memoria: 20
+
+roteador:
+  tamanho-maximo-simples: 200
+  palavras-chave-complexas:
+    - reclama
+    - reclamação
+    - reclamacao
+    - trocar
+    - troca
+    - alterar
+    - alteração
+    - alteracao
+    - mudar
+    - cancelar
+    - cancelamento
+    - errado
+    - errada
+    - atraso
+    - atrasado
+    - demora
+    - frio
+    - péssimo
+    - pessimo
+    - reembolso
+    - problema
+
+viacep:
+  url: https://viacep.com.br/ws
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    br.com.restaurante: INFO
