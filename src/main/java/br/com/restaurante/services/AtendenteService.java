@@ -1,0 +1,73 @@
+package br.com.restaurante.services;
+
+import br.com.restaurante.dto.ChatRespostaDTO;
+import br.com.restaurante.entity.Usuario;
+import br.com.restaurante.repository.UsuarioRepository;
+import dev.langchain4j.service.Result;
+import dev.langchain4j.service.tool.ToolExecution;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Recebe a mensagem do cliente, escolhe o modelo pelo roteador, chama o atendente
+ * e registra no log: usuário, modelo escolhido e ferramentas chamadas.
+ */
+@Service
+public class AtendenteService {
+
+    private static final Logger log = LoggerFactory.getLogger(AtendenteService.class);
+
+    private final Atendentes atendentes;
+    private final RoteadorModelos roteador;
+    private final UsuarioRepository usuarioRepository;
+    /** Uma mensagem por vez por usuário, para duas requisições simultâneas não sobrescreverem a memória. */
+    private final Map<Long, Object> travas = new ConcurrentHashMap<>();
+
+    public AtendenteService(Atendentes atendentes, RoteadorModelos roteador,
+                            UsuarioRepository usuarioRepository) {
+        this.atendentes = atendentes;
+        this.roteador = roteador;
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    public ChatRespostaDTO conversar(Long usuarioId, String mensagem) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new UsuarioNaoEncontradoException(usuarioId));
+        RoteadorModelos.Decisao decisao = roteador.rotear(mensagem);
+        Atendente atendente = atendentes.para(decisao.modelo());
+
+        log.info(">> usuario={} ({}) modelo={} motivo=\"{}\" mensagem=\"{}\"",
+                usuario.getId(), usuario.getNome(), decisao.modelo().rotulo(), decisao.motivo(), resumir(mensagem));
+
+        long inicio = System.currentTimeMillis();
+        Result<String> resultado;
+        synchronized (travas.computeIfAbsent(usuarioId, id -> new Object())) {
+            resultado = atendente.conversar(usuario.getId(), usuario.getNome(), mensagem);
+        }
+
+        List<String> ferramentas = resultado.toolExecutions() == null ? List.of()
+                : resultado.toolExecutions().stream().map(ToolExecution::request).map(r -> r.name()).toList();
+
+        log.info("<< usuario={} modelo={} ferramentas={} tempo={}ms",
+                usuario.getId(), decisao.modelo().rotulo(), ferramentas, System.currentTimeMillis() - inicio);
+        if (resultado.toolExecutions() != null) {
+            resultado.toolExecutions().forEach(t ->
+                    log.info("   tool {} args={} -> {}", t.request().name(), t.request().arguments(), resumir(t.result())));
+        }
+
+        return new ChatRespostaDTO(resultado.content(), decisao.modelo().rotulo(), ferramentas);
+    }
+
+    private static String resumir(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        String linha = texto.replaceAll("\\s+", " ").strip();
+        return linha.length() > 120 ? linha.substring(0, 117) + "..." : linha;
+    }
+}
