@@ -9,9 +9,9 @@ O projeto demonstra três recursos do LangChain4j:
 |---|---|
 | **Chamada de funções**: métodos `@Tool` que o modelo decide chamar | `services/RestauranteTools.java` |
 | **Roteamento entre modelos**: mensagens simples vão para o modelo rápido; reclamações, alterações e mensagens longas vão para o forte | `services/RoteadorModelos.java`, `services/RoteadorPorRegras.java` |
-| **Memória persistente por usuário**: histórico no banco, recarregado em nova sessão ou após reiniciar, e compartilhado pelos dois modelos | `repository/JpaChatMemoryStore.java`, `config/AtendenteConfig.java` |
+| **Memória persistente por usuário**: histórico no banco, recarregado em nova sessão ou após reiniciar, e compartilhado pelos dois modelos | `repository/JpaChatMemoryStore.java`, `services/MemoriaPorTurnos.java`, `config/AtendenteConfig.java` |
 
-**Stack:** Java 21, Spring Boot 3.5.16, LangChain4j 1.25.0 (módulo OpenAI), Spring Data JPA, H2 em arquivo,
+**Stack:** Java 21, Spring Boot 3.5.16, LangChain4j 1.25.0 (módulos Google Gemini e OpenAI), Spring Data JPA, H2 em arquivo,
 springdoc-openapi (Swagger) 2.10.2 e Maven (com wrapper, sem precisar instalar o Maven).
 
 ---
@@ -26,7 +26,7 @@ src/main/java/br/com/restaurante/
 ├── dto/           requisições e respostas da API, ItemSolicitadoDTO (parâmetro das tools), EnderecoDTO
 ├── entity/        Usuario, Conversa, Prato, Pedido, ItemPedido, StatusPedido
 ├── repository/    repositórios Spring Data + JpaChatMemoryStore
-└── services/      Atendente (AI Service), AtendenteService, RoteadorModelos/RoteadorPorRegras,
+└── services/      Atendente (AI Service), AtendenteService, RoteadorModelos/RoteadorPorRegras, MemoriaPorTurnos,
                    RestauranteTools, PedidoService, CardapioService, ViaCepService, UsuarioService, HistoricoService
 src/main/resources/
 ├── application.yml
@@ -41,7 +41,7 @@ POST /chat {usuarioId, mensagem}
   → AtendenteService
       → RoteadorPorRegras  decide RAPIDO ou FORTE
       → Atendente (rápido ou forte)  ← mesmas tools + mesmo ChatMemoryProvider
-          → MessageWindowChatMemory(id = usuarioId, 20 mensagens) ↔ JpaChatMemoryStore ↔ tabela conversa
+          → MemoriaPorTurnos(id = usuarioId, ~20 mensagens) ↔ JpaChatMemoryStore ↔ tabela conversa
           → o modelo chama @Tools (verCardapio, criarPedido, buscarCep...)
   → log: usuário, modelo escolhido, ferramentas chamadas
   ← {resposta, modelo, ferramentas}
@@ -61,10 +61,10 @@ POST /chat {usuarioId, mensagem}
 
 O projeto usa **dois modelos do Google Gemini**, ambos com a **mesma chave**:
 
-| Papel | Modelo padrão |
-|---|---|
-| rápido | `gemini-3.5-flash-lite` |
-| forte | `gemini-3.8-flash` |
+| Papel | Modelo padrão | Pensamento |
+|---|---|---|
+| rápido | `gemini-3.1-flash-lite` | `low` |
+| forte | `gemini-3.5-flash-lite` (mais novo e mais capaz) | `high` (raciocina mais antes de responder) |
 
 ### Passo a passo (Gemini)
 
@@ -78,8 +78,13 @@ O projeto usa **dois modelos do Google Gemini**, ambos com a **mesma chave**:
 Se faltar a chave, a inicialização mostra o aviso `Modelo rapido sem chave de API!` e o chat responde
 "atendente indisponível".
 
-O LangChain4j não tem modelos próprios: ele conversa com o provedor pela API compatível com a da OpenAI
-(módulo `langchain4j-open-ai`). Por isso dá para trocar de provedor só com configuração.
+O LangChain4j não tem modelos próprios: ele conversa com o provedor pela API. Cada modelo escolhe seu provedor:
+
+- `gemini` (padrão): módulo nativo `langchain4j-google-ai-gemini`. Os modelos Gemini 3 e posteriores exigem que
+  as "thought signatures" das chamadas de ferramenta voltem na requisição seguinte. O endpoint do Gemini
+  compatível com OpenAI, usado pelo módulo OpenAI, descarta essas assinaturas e falha com
+  `missing a thought_signature`. Por isso o Gemini usa o módulo nativo.
+- `openai`: módulo `langchain4j-open-ai`, para qualquer API compatível com a da OpenAI (OpenAI, Ollama...).
 
 ### Variáveis disponíveis
 
@@ -88,22 +93,29 @@ Podem ir no `.env` ou como variáveis de ambiente. As variáveis de ambiente tê
 | Variável | Padrão |
 |---|---|
 | `GEMINI_API_KEY` | (vazio): chave usada pelos dois modelos |
-| `MODELO_RAPIDO_NOME` / `MODELO_FORTE_NOME` | `gemini-3.5-flash-lite` / `gemini-3.8-flash` |
-| `MODELO_RAPIDO_BASE_URL` / `MODELO_FORTE_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` |
+| `MODELO_RAPIDO_NOME` / `MODELO_FORTE_NOME` | `gemini-3.1-flash-lite` / `gemini-3.5-flash-lite` |
+| `MODELO_RAPIDO_PENSAMENTO` / `MODELO_FORTE_PENSAMENTO` | `low` / `high` (só Gemini: `minimal`, `low`, `medium`, `high`) |
+| `MODELO_RAPIDO_PROVEDOR` / `MODELO_FORTE_PROVEDOR` | `gemini` (ou `openai`) |
+| `MODELO_RAPIDO_BASE_URL` / `MODELO_FORTE_BASE_URL` | (vazio): obrigatório só com `openai` |
 | `MODELO_RAPIDO_API_KEY` / `MODELO_FORTE_API_KEY` | o valor de `GEMINI_API_KEY` |
 | `MODELO_TIMEOUT_SEGUNDOS` | `120` |
 | `MODELO_LOG_REQUISICOES` | `false` (use `true` para ver o JSON trocado com o provedor) |
 
-> Os modelos precisam suportar **chamada de ferramentas** (tool calling). Os nomes de modelo do Gemini mudam com
-> o tempo; se aparecer erro de modelo não encontrado, confira a lista em https://ai.google.dev/gemini-api/docs/models
+> **Sobre o plano gratuito do Gemini (testado em 20/12/2026):** os modelos maiores (`gemini-3.8-flash`,
+> `gemini-3.6-flash`, `gemini-helium`, `gemini-4-hydrogen`) alternavam entre "high demand" (503) e timeout, e
+> `gemini-4-neon`/`gemini-4-carbon` não estão no plano gratuito (429). Os modelos "lite" responderam sempre
+> em poucos segundos, por isso são o padrão. Se quiser outro modelo forte, troque `MODELO_FORTE_NOME` no `.env`.
+> Os nomes mudam com o tempo; confira em https://ai.google.dev/gemini-api/docs/models
 
 ### Outros provedores (opcional)
 
 **OpenAI**, no `.env`:
 ```properties
+MODELO_RAPIDO_PROVEDOR=openai
 MODELO_RAPIDO_BASE_URL=https://api.openai.com/v1
 MODELO_RAPIDO_API_KEY=sk-...
 MODELO_RAPIDO_NOME=gpt-4o-mini
+MODELO_FORTE_PROVEDOR=openai
 MODELO_FORTE_BASE_URL=https://api.openai.com/v1
 MODELO_FORTE_API_KEY=sk-...
 MODELO_FORTE_NOME=gpt-4o
@@ -111,9 +123,11 @@ MODELO_FORTE_NOME=gpt-4o
 
 **Ollama (local)**: instale o Ollama, rode `ollama pull llama3.2` e `ollama pull qwen2.5:7b`, e no `.env`:
 ```properties
+MODELO_RAPIDO_PROVEDOR=openai
 MODELO_RAPIDO_BASE_URL=http://localhost:11434/v1
 MODELO_RAPIDO_API_KEY=ollama
 MODELO_RAPIDO_NOME=llama3.2
+MODELO_FORTE_PROVEDOR=openai
 MODELO_FORTE_BASE_URL=http://localhost:11434/v1
 MODELO_FORTE_API_KEY=ollama
 MODELO_FORTE_NOME=qwen2.5:7b
@@ -145,7 +159,9 @@ Os testes não precisam de LLM nem de internet. O banco é H2 em memória, o Via
 `MockRestServiceServer` e os modelos são trocados por um `ModeloRoteirizado` que segue um roteiro de respostas
 e chamadas de ferramenta:
 
-- `JpaChatMemoryStoreTest`: grava e recupera por usuário, isola usuários, sobrevive a "reinício".
+- `JpaChatMemoryStoreTest`: grava e recupera por usuário, isola usuários, sobrevive a "reinício" e preserva as
+  assinaturas de pensamento do Gemini.
+- `MemoriaPorTurnosTest`: a janela corta turnos inteiros e o histórico sempre começa numa mensagem do cliente.
 - `RoteadorPorRegrasTest`: palavras-chave, tamanho, acentos e maiúsculas.
 - `RestauranteToolsTest`: as ferramentas com repositórios reais no H2 (criação, total, alteração, isolamento
   entre usuários, CEP inválido).
@@ -205,8 +221,11 @@ Deixe o terminal visível: cada mensagem gera um log como este:
 
 ### Observações
 
-- Se o provedor de modelos estiver fora do ar, a API responde `503` com uma mensagem amigável, e a pergunta
-  não fica pendurada no histórico.
+- Se o provedor de modelos estiver fora do ar ou sobrecarregado, a API responde `503` com uma mensagem amigável,
+  e a pergunta não fica pendurada no histórico. No plano gratuito do Gemini isso pode acontecer de vez em quando:
+  espere alguns segundos e repita. **Faça o roteiro uma vez antes da apresentação.**
+- A janela de memória (~20 mensagens, `atendente.janela-memoria`) corta por turnos inteiros: o Gemini recusa um
+  histórico que comece no meio de uma chamada de ferramenta.
 - Os IDs gerados pelo H2 em modo arquivo podem pular (por exemplo de 1 para 33) depois de reiniciar a
   aplicação. É o cache de sequência do H2 e não afeta o funcionamento.
 - Para trocar o roteador por um classificador com LLM, crie outra implementação de `RoteadorModelos`,

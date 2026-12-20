@@ -4,8 +4,8 @@ import br.com.restaurante.repository.JpaChatMemoryStore;
 import br.com.restaurante.services.Atendente;
 import br.com.restaurante.services.RestauranteTools;
 import br.com.restaurante.services.Atendentes;
+import br.com.restaurante.services.MemoriaPorTurnos;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
-import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
@@ -26,18 +26,15 @@ public class AtendenteConfig {
     @Bean
     public ChatMemoryProvider chatMemoryProvider(JpaChatMemoryStore store,
                                                  @Value("${atendente.janela-memoria:20}") int janela) {
-        return usuarioId -> MessageWindowChatMemory.builder()
-                .id(usuarioId)
-                .maxMessages(janela)
-                .chatMemoryStore(store)
-                .build();
+        // Janela de ~20 mensagens, cortada por turnos inteiros (ver MemoriaPorTurnos).
+        return usuarioId -> new MemoriaPorTurnos(usuarioId, janela, store);
     }
 
     @Bean
     public Atendentes atendentes(@Qualifier("modeloRapido") ChatModel modeloRapido,
-                                                 @Qualifier("modeloForte") ChatModel modeloForte,
-                                                 RestauranteTools tools,
-                                                 ChatMemoryProvider memoria) {
+                                 @Qualifier("modeloForte") ChatModel modeloForte,
+                                 RestauranteTools tools,
+                                 ChatMemoryProvider memoria) {
         return new Atendentes(
                 criar(modeloRapido, tools, memoria),
                 criar(modeloForte, tools, memoria));

@@ -29,16 +29,16 @@ modelos:
     provedor: ${MODELO_RAPIDO_PROVEDOR:gemini}
     base-url: ${MODELO_RAPIDO_BASE_URL:}
     api-key: ${MODELO_RAPIDO_API_KEY:${GEMINI_API_KEY:}}
-    nome: ${MODELO_RAPIDO_NOME:gemini-3.5-flash-lite}
+    nome: ${MODELO_RAPIDO_NOME:gemini-3.1-flash-lite}
     temperatura: ${MODELO_RAPIDO_TEMPERATURA:}
     pensamento: ${MODELO_RAPIDO_PENSAMENTO:low}
   forte:
     provedor: ${MODELO_FORTE_PROVEDOR:gemini}
     base-url: ${MODELO_FORTE_BASE_URL:}
     api-key: ${MODELO_FORTE_API_KEY:${GEMINI_API_KEY:}}
-    nome: ${MODELO_FORTE_NOME:gemini-3.8-flash}
+    nome: ${MODELO_FORTE_NOME:gemini-3.5-flash-lite}
     temperatura: ${MODELO_FORTE_TEMPERATURA:}
-    pensamento: ${MODELO_FORTE_PENSAMENTO:low}
+    pensamento: ${MODELO_FORTE_PENSAMENTO:high}
   timeout-segundos: ${MODELO_TIMEOUT_SEGUNDOS:120}
   log-requisicoes: ${MODELO_LOG_REQUISICOES:false}
 
