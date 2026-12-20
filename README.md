@@ -196,6 +196,8 @@ curl localhost:8080/chat/1/historico
 
 ## Roteiro de demonstração
 
+> Roteiro completo da apresentação, com falas, perguntas prováveis e prompt para gerar os slides: [docs/APRESENTACAO.md](docs/APRESENTACAO.md)
+
 Deixe o terminal visível: cada mensagem gera um log como este:
 
 ```
