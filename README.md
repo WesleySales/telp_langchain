@@ -59,44 +59,65 @@ POST /chat {usuarioId, mensagem}
 
 ## Configurar o provedor de modelos
 
-Os dois modelos usam o módulo OpenAI do LangChain4j, que funciona com qualquer API compatível com a da OpenAI.
-Tudo é configurado por variáveis de ambiente, e não há chave no código:
+O projeto usa **dois modelos do Google Gemini**, ambos com a **mesma chave**:
+
+| Papel | Modelo padrão |
+|---|---|
+| rápido | `gemini-3.5-flash-lite` |
+| forte | `gemini-3.8-flash` |
+
+### Passo a passo (Gemini)
+
+1. Gere uma chave grátis em https://aistudio.google.com/apikey
+2. Na raiz do projeto, copie `.env.example` para `.env` (se ainda não existir) e cole a chave:
+   ```properties
+   GEMINI_API_KEY=sua_chave_aqui
+   ```
+3. Rode a aplicação. O arquivo `.env` está no `.gitignore`, então **a chave nunca vai para o git**.
+
+Se faltar a chave, a inicialização mostra o aviso `Modelo rapido sem chave de API!` e o chat responde
+"atendente indisponível".
+
+O LangChain4j não tem modelos próprios: ele conversa com o provedor pela API compatível com a da OpenAI
+(módulo `langchain4j-open-ai`). Por isso dá para trocar de provedor só com configuração.
+
+### Variáveis disponíveis
+
+Podem ir no `.env` ou como variáveis de ambiente. As variáveis de ambiente têm prioridade.
 
 | Variável | Padrão |
 |---|---|
-| `MODELO_RAPIDO_BASE_URL` / `MODELO_FORTE_BASE_URL` | `http://localhost:11434/v1` (Ollama) |
-| `MODELO_RAPIDO_API_KEY` / `MODELO_FORTE_API_KEY` | `ollama` |
-| `MODELO_RAPIDO_NOME` / `MODELO_FORTE_NOME` | `llama3.2` / `qwen2.5:14b` |
+| `GEMINI_API_KEY` | (vazio): chave usada pelos dois modelos |
+| `MODELO_RAPIDO_NOME` / `MODELO_FORTE_NOME` | `gemini-3.5-flash-lite` / `gemini-3.8-flash` |
+| `MODELO_RAPIDO_BASE_URL` / `MODELO_FORTE_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` |
+| `MODELO_RAPIDO_API_KEY` / `MODELO_FORTE_API_KEY` | o valor de `GEMINI_API_KEY` |
 | `MODELO_TIMEOUT_SEGUNDOS` | `120` |
 | `MODELO_LOG_REQUISICOES` | `false` (use `true` para ver o JSON trocado com o provedor) |
 
-> Os modelos precisam suportar **chamada de ferramentas** (tool calling).
+> Os modelos precisam suportar **chamada de ferramentas** (tool calling). Os nomes de modelo do Gemini mudam com
+> o tempo; se aparecer erro de modelo não encontrado, confira a lista em https://ai.google.dev/gemini-api/docs/models
 
-### Opção 1: Ollama (local e gratuito)
+### Outros provedores (opcional)
 
-```bash
-ollama pull llama3.2
-ollama pull qwen2.5:14b     # se a máquina for modesta, use qwen2.5:7b e ajuste MODELO_FORTE_NOME
-```
-Com os padrões acima não é preciso configurar mais nada.
-
-### Opção 2: OpenAI
-
-PowerShell:
-```powershell
-$env:MODELO_RAPIDO_BASE_URL="https://api.openai.com/v1"; $env:MODELO_RAPIDO_API_KEY="sk-..."; $env:MODELO_RAPIDO_NOME="gpt-4o-mini"
-$env:MODELO_FORTE_BASE_URL="https://api.openai.com/v1";  $env:MODELO_FORTE_API_KEY="sk-...";  $env:MODELO_FORTE_NOME="gpt-4o"
+**OpenAI**, no `.env`:
+```properties
+MODELO_RAPIDO_BASE_URL=https://api.openai.com/v1
+MODELO_RAPIDO_API_KEY=sk-...
+MODELO_RAPIDO_NOME=gpt-4o-mini
+MODELO_FORTE_BASE_URL=https://api.openai.com/v1
+MODELO_FORTE_API_KEY=sk-...
+MODELO_FORTE_NOME=gpt-4o
 ```
 
-### Opção 3: Google Gemini (endpoint compatível com OpenAI)
-
-```powershell
-$env:MODELO_RAPIDO_BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai/"; $env:MODELO_RAPIDO_API_KEY="SUA_CHAVE"; $env:MODELO_RAPIDO_NOME="gemini-2.5-flash-lite"
-$env:MODELO_FORTE_BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai/";  $env:MODELO_FORTE_API_KEY="SUA_CHAVE";  $env:MODELO_FORTE_NOME="gemini-2.5-flash"
+**Ollama (local)**: instale o Ollama, rode `ollama pull llama3.2` e `ollama pull qwen2.5:7b`, e no `.env`:
+```properties
+MODELO_RAPIDO_BASE_URL=http://localhost:11434/v1
+MODELO_RAPIDO_API_KEY=ollama
+MODELO_RAPIDO_NOME=llama3.2
+MODELO_FORTE_BASE_URL=http://localhost:11434/v1
+MODELO_FORTE_API_KEY=ollama
+MODELO_FORTE_NOME=qwen2.5:7b
 ```
-
-(No bash/Linux/macOS use `export VAR=valor`.) Os nomes de modelo acima são exemplos; confira os disponíveis no
-seu provedor. Dá para combinar provedores, por exemplo rápido no Ollama e forte na OpenAI.
 
 ---
 

@@ -30,9 +30,15 @@ public class ModelosConfig {
             throw new IllegalStateException("Configure modelos." + rotulo + ".base-url e modelos." + rotulo + ".nome");
         }
         log.info("Modelo {}: {} em {}", rotulo, modelo.nome(), modelo.baseUrl());
+        boolean semChave = modelo.apiKey() == null || modelo.apiKey().isBlank();
+        boolean local = modelo.baseUrl().contains("localhost") || modelo.baseUrl().contains("127.0.0.1");
+        if (semChave && !local) {
+            log.warn("Modelo {} sem chave de API! Crie o arquivo .env na raiz do projeto com GEMINI_API_KEY=sua_chave "
+                    + "(veja .env.example). Sem a chave, o chat vai responder 'atendente indisponível'.", rotulo);
+        }
         return OpenAiChatModel.builder()
                 .baseUrl(modelo.baseUrl())
-                .apiKey(modelo.apiKey() == null || modelo.apiKey().isBlank() ? "sem-chave" : modelo.apiKey())
+                .apiKey(semChave ? "sem-chave" : modelo.apiKey())
                 .modelName(modelo.nome())
                 .temperature(modelo.temperatura())
                 .timeout(Duration.ofSeconds(props.timeoutSegundos()))
