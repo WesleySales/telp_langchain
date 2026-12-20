@@ -3,7 +3,9 @@ package br.com.restaurante.services;
 import br.com.restaurante.dto.ChatRespostaDTO;
 import br.com.restaurante.entity.Usuario;
 import br.com.restaurante.repository.UsuarioRepository;
+import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.service.Result;
+import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import dev.langchain4j.service.tool.ToolExecution;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,14 +27,16 @@ public class AtendenteService {
     private final Atendentes atendentes;
     private final RoteadorModelos roteador;
     private final UsuarioRepository usuarioRepository;
+    private final ChatMemoryStore memoria;
     /** Uma mensagem por vez por usuário, para duas requisições simultâneas não sobrescreverem a memória. */
     private final Map<Long, Object> travas = new ConcurrentHashMap<>();
 
     public AtendenteService(Atendentes atendentes, RoteadorModelos roteador,
-                            UsuarioRepository usuarioRepository) {
+                            UsuarioRepository usuarioRepository, ChatMemoryStore memoria) {
         this.atendentes = atendentes;
         this.roteador = roteador;
         this.usuarioRepository = usuarioRepository;
+        this.memoria = memoria;
     }
 
     public ChatRespostaDTO conversar(Long usuarioId, String mensagem) {
@@ -47,7 +51,17 @@ public class AtendenteService {
         long inicio = System.currentTimeMillis();
         Result<String> resultado;
         synchronized (travas.computeIfAbsent(usuarioId, id -> new Object())) {
-            resultado = atendente.conversar(usuario.getId(), usuario.getNome(), mensagem);
+            List<ChatMessage> historicoAntes = memoria.getMessages(usuarioId);
+            try {
+                resultado = atendente.conversar(usuario.getId(), usuario.getNome(), mensagem);
+            } catch (RuntimeException e) {
+                // O LangChain4j grava a pergunta na memória antes de chamar o modelo. Se o modelo falhar
+                // (fora do ar, timeout), desfazemos para não deixar perguntas sem resposta no histórico.
+                // Pedidos já gravados por alguma ferramenta continuam no banco e aparecem em meusPedidos.
+                memoria.updateMessages(usuarioId, historicoAntes);
+                log.warn("<< usuario={} modelo={} FALHOU: {}", usuario.getId(), decisao.modelo().rotulo(), e.toString());
+                throw e;
+            }
         }
 
         List<String> ferramentas = resultado.toolExecutions() == null ? List.of()

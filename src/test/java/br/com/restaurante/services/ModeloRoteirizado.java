@@ -24,6 +24,7 @@ class ModeloRoteirizado implements ChatModel {
     private final String rotulo;
     private final Deque<ToolExecutionRequest> ferramentasAChamar = new ArrayDeque<>();
     final List<ChatRequest> requisicoes = new ArrayList<>();
+    private boolean falhar;
 
     ModeloRoteirizado(String rotulo) {
         this.rotulo = rotulo;
@@ -39,9 +40,18 @@ class ModeloRoteirizado implements ChatModel {
         return this;
     }
 
+    /** Simula o provedor fora do ar na próxima chamada. */
+    void falharNaProxima() {
+        falhar = true;
+    }
+
     @Override
     public ChatResponse doChat(ChatRequest request) {
         requisicoes.add(request);
+        if (falhar) {
+            falhar = false;
+            throw new RuntimeException("Connection refused");
+        }
         ChatMessage ultima = request.messages().getLast();
 
         AiMessage resposta;

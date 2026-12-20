@@ -70,7 +70,7 @@ class AtendenteServiceTest {
                 AtendenteConfig.criar(rapido, tools, memoria),
                 AtendenteConfig.criar(forte, tools, memoria));
         RoteadorModelos roteador = new RoteadorPorRegras(new RoteadorProperties(200, List.of("trocar", "reclama")));
-        service = new AtendenteService(atendentes, roteador, usuarioRepository);
+        service = new AtendenteService(atendentes, roteador, usuarioRepository, store);
     }
 
     @Test
@@ -137,6 +137,18 @@ class AtendenteServiceTest {
 
         assertThat(resposta.ferramentas()).containsExactly("meusPedidos");
         assertThat(resposta.resposta()).contains("ainda não tem pedidos");
+    }
+
+    @Test
+    void falhaDoModeloNaoDeixaPerguntaSemRespostaNoHistorico() {
+        service.conversar(ana, "oi");
+        var antes = store.getMessages(ana);
+        rapido.falharNaProxima();
+
+        assertThatThrownBy(() -> service.conversar(ana, "pergunta que vai falhar"))
+                .isInstanceOf(RuntimeException.class);
+
+        assertThat(store.getMessages(ana)).isEqualTo(antes);
     }
 
     @Test
