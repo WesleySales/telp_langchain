@@ -21,20 +21,24 @@ spring:
       enabled: true
       path: /h2-console
 
-# Provedor de modelos (API compatível com OpenAI).
-# Padrão: Google Gemini; basta definir GEMINI_API_KEY no .env (a mesma chave serve aos dois modelos).
-# Para OpenAI ou Ollama, sobrescreva base-url, api-key e nome com as variáveis MODELO_RAPIDO_* / MODELO_FORTE_*.
+# Provedores dos modelos. Padrão: Google Gemini (módulo nativo do LangChain4j); basta definir
+# GEMINI_API_KEY no .env (a mesma chave serve aos dois modelos).
+# Para OpenAI ou Ollama: MODELO_*_PROVEDOR=openai e defina MODELO_*_BASE_URL, MODELO_*_API_KEY e MODELO_*_NOME.
 modelos:
   rapido:
-    base-url: ${MODELO_RAPIDO_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai/}
+    provedor: ${MODELO_RAPIDO_PROVEDOR:gemini}
+    base-url: ${MODELO_RAPIDO_BASE_URL:}
     api-key: ${MODELO_RAPIDO_API_KEY:${GEMINI_API_KEY:}}
     nome: ${MODELO_RAPIDO_NOME:gemini-3.5-flash-lite}
-    temperatura: ${MODELO_RAPIDO_TEMPERATURA:0.3}
+    temperatura: ${MODELO_RAPIDO_TEMPERATURA:}
+    pensamento: ${MODELO_RAPIDO_PENSAMENTO:low}
   forte:
-    base-url: ${MODELO_FORTE_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai/}
+    provedor: ${MODELO_FORTE_PROVEDOR:gemini}
+    base-url: ${MODELO_FORTE_BASE_URL:}
     api-key: ${MODELO_FORTE_API_KEY:${GEMINI_API_KEY:}}
     nome: ${MODELO_FORTE_NOME:gemini-3.8-flash}
-    temperatura: ${MODELO_FORTE_TEMPERATURA:0.3}
+    temperatura: ${MODELO_FORTE_TEMPERATURA:}
+    pensamento: ${MODELO_FORTE_PENSAMENTO:low}
   timeout-segundos: ${MODELO_TIMEOUT_SEGUNDOS:120}
   log-requisicoes: ${MODELO_LOG_REQUISICOES:false}
 

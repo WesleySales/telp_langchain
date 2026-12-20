@@ -18,7 +18,14 @@ public record ModelosProperties(Modelo rapido, Modelo forte, Integer timeoutSegu
         }
     }
 
-    /** Qualquer provedor com API compatível com OpenAI: OpenAI, Gemini, Ollama etc. */
-    public record Modelo(String baseUrl, String apiKey, String nome, Double temperatura) {
+    /**
+     * @param provedor    {@code gemini} (módulo nativo do Google) ou {@code openai} (qualquer API compatível: OpenAI, Ollama...)
+     * @param baseUrl     obrigatório para {@code openai}; opcional para {@code gemini}
+     * @param temperatura opcional; vazio usa o padrão do modelo (recomendado no Gemini 3+)
+     * @param pensamento  só Gemini: nível de "pensamento" (minimal, low, medium, high); vazio usa o padrão do modelo.
+     *                    Níveis altos deixam as respostas bem mais lentas.
+     */
+    public record Modelo(String provedor, String baseUrl, String apiKey, String nome, Double temperatura,
+                         String pensamento) {
     }
 }

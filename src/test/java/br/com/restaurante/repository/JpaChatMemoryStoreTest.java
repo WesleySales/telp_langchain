@@ -106,6 +106,27 @@ class JpaChatMemoryStoreTest {
     }
 
     @Test
+    void preservaChamadasDeFerramentaComAtributosEPensamento() {
+        // O Gemini exige que a "thought signature" de cada chamada de ferramenta volte na próxima requisição.
+        // O LangChain4j a guarda nos atributos do AiMessage, então ela precisa sobreviver ao banco.
+        AiMessage chamada = AiMessage.builder()
+                .thinking("vou consultar o cardápio")
+                .toolExecutionRequests(List.of(dev.langchain4j.agent.tool.ToolExecutionRequest.builder()
+                        .id("1").name("verCardapio").arguments("{}").build()))
+                .attributes(java.util.Map.of("thinking_signature", "assinatura-xyz"))
+                .build();
+        List<ChatMessage> mensagens = List.of(UserMessage.from("cardápio?"), chamada,
+                dev.langchain4j.data.message.ToolExecutionResultMessage.from("1", "verCardapio", "Moqueca..."));
+
+        store.updateMessages(usuarioA, mensagens);
+
+        AiMessage recuperada = (AiMessage) store.getMessages(usuarioA).get(1);
+        assertThat(recuperada.attributes()).containsEntry("thinking_signature", "assinatura-xyz");
+        assertThat(recuperada.thinking()).isEqualTo("vou consultar o cardápio");
+        assertThat(recuperada.toolExecutionRequests()).extracting(r -> r.name()).containsExactly("verCardapio");
+    }
+
+    @Test
     void usuarioInexistenteNaoPodeGravar() {
         assertThatThrownBy(() -> store.updateMessages(9999L, List.of(UserMessage.from("x"))))
                 .isInstanceOf(IllegalArgumentException.class);
