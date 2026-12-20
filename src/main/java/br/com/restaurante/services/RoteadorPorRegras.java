@@ -3,9 +3,7 @@ package br.com.restaurante.services;
 import br.com.restaurante.config.RoteadorProperties;
 import org.springframework.stereotype.Service;
 
-import java.text.Normalizer;
 import java.util.List;
-import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
@@ -21,7 +19,6 @@ import java.util.regex.Pattern;
 public class RoteadorPorRegras implements RoteadorModelos {
 
     private static final Pattern NAO_PALAVRA = Pattern.compile("[^\\p{L}\\p{N}]+");
-    private static final Pattern ACENTOS = Pattern.compile("\\p{M}+");
 
     private final int tamanhoMaximoSimples;
     private final List<String> palavrasChave;
@@ -53,8 +50,7 @@ public class RoteadorPorRegras implements RoteadorModelos {
         return new Decisao(TipoModelo.RAPIDO, "mensagem simples");
     }
 
-    static String normalizar(String texto) {
-        String semAcento = ACENTOS.matcher(Normalizer.normalize(texto, Normalizer.Form.NFD)).replaceAll("");
-        return semAcento.toLowerCase(Locale.ROOT).strip();
+    private static String normalizar(String texto) {
+        return Textos.normalizar(texto);
     }
 }
