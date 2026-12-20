@@ -38,29 +38,10 @@ atendente:
   janela-memoria: 20
 
 roteador:
+  # Mensagens com mais caracteres que isso vão para o modelo forte.
   tamanho-maximo-simples: 200
-  palavras-chave-complexas:
-    - reclama
-    - reclamação
-    - reclamacao
-    - trocar
-    - troca
-    - alterar
-    - alteração
-    - alteracao
-    - mudar
-    - cancelar
-    - cancelamento
-    - errado
-    - errada
-    - atraso
-    - atrasado
-    - demora
-    - frio
-    - péssimo
-    - pessimo
-    - reembolso
-    - problema
+  # Prefixos de palavra (sem acento) que indicam mensagem complexa: reclamação, alteração de pedido etc.
+  palavras-chave-complexas: reclama, insatisf, troca, trocar, alter, mudar, mude, substitu, tirar, tira, adicion, acrescent, cancel, errad, atras, demor, frio, pessim, horrivel, reembols, problema, devolv
 
 viacep:
   url: https://viacep.com.br/ws
