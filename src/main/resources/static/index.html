@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sabores da Bahia · Atendente virtual</title>
+    <style>
+        :root {
+            --dende: #c2410c;
+            --dende-escuro: #9a3412;
+            --areia: #fdf6ec;
+            --tinta: #2b2118;
+            --cinza: #7a6e63;
+            --linha: #eadfce;
+            --rapido: #0f766e;
+            --forte: #7c3aed;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+            font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: var(--tinta); background: var(--areia);
+        }
+        header {
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            padding: .9rem 1.25rem; background: var(--dende); color: #fff;
+        }
+        header h1 { margin: 0; font-size: 1.15rem; letter-spacing: .01em; }
+        header small { opacity: .85; }
+        header a { color: #fff; opacity: .85; font-size: .85rem; }
+        main { flex: 1; display: flex; justify-content: center; padding: 1.25rem; }
+        .cartao {
+            width: 100%; max-width: 760px; background: #fff; border: 1px solid var(--linha);
+            border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
+        }
+        #entrar { padding: 2rem; gap: 1rem; max-width: 420px; align-self: flex-start; }
+        #entrar h2 { margin: 0; font-size: 1.2rem; }
+        #entrar p { margin: 0; color: var(--cinza); }
+        label { display: flex; flex-direction: column; gap: .3rem; font-weight: 600; font-size: .9rem; }
+        input, textarea {
+            font: inherit; padding: .65rem .8rem; border: 1px solid var(--linha); border-radius: 10px;
+            background: #fffdf9; color: var(--tinta);
+        }
+        input:focus, textarea:focus { outline: 2px solid var(--dende); outline-offset: 1px; }
+        button {
+            font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 10px;
+            padding: .65rem 1.1rem; background: var(--dende); color: #fff;
+        }
+        button:hover { background: var(--dende-escuro); }
+        button:disabled { opacity: .55; cursor: wait; }
+        button.secundario { background: transparent; color: var(--dende); border: 1px solid var(--dende); padding: .35rem .8rem; }
+        #chat { height: calc(100vh - 7rem); min-height: 420px; }
+        .topo {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: .75rem 1rem; border-bottom: 1px solid var(--linha);
+        }
+        .topo span { color: var(--cinza); font-size: .9rem; }
+        #mensagens { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
+        .msg { max-width: 82%; padding: .6rem .85rem; border-radius: 12px; white-space: pre-wrap; word-wrap: break-word; }
+        .cliente { align-self: flex-end; background: var(--dende); color: #fff; border-bottom-right-radius: 4px; }
+        .atendente { align-self: flex-start; background: #f6efe4; border-bottom-left-radius: 4px; }
+        .erro { align-self: center; background: #fee2e2; color: #991b1b; font-size: .9rem; }
+        .meta { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .4rem; font-size: .75rem; }
+        .selo { padding: .1rem .5rem; border-radius: 999px; font-weight: 700; color: #fff; }
+        .selo.rapido { background: var(--rapido); }
+        .selo.forte { background: var(--forte); }
+        .selo.historico { background: var(--cinza); }
+        .tool { padding: .1rem .5rem; border-radius: 999px; background: #fff; border: 1px solid var(--linha); font-family: ui-monospace, monospace; }
+        .aviso { align-self: center; color: var(--cinza); font-size: .85rem; }
+        form.envio { display: flex; gap: .5rem; padding: .75rem; border-top: 1px solid var(--linha); }
+        form.envio textarea { flex: 1; resize: none; height: 2.9rem; }
+        .digitando { align-self: flex-start; color: var(--cinza); font-style: italic; font-size: .9rem; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>Sabores da Bahia</h1>
+        <small>Atendente virtual · LangChain4j</small>
+    </div>
+    <nav><a href="/swagger-ui.html" target="_blank">API (Swagger)</a> · <a href="/h2-console" target="_blank">H2</a></nav>
+</header>
+
+<main>
+    <form id="entrar" class="cartao">
+        <h2>Entrar no atendimento</h2>
+        <p>Use sempre o mesmo telefone: o atendente lembra das conversas anteriores.</p>
+        <label>Nome <input id="nome" required maxlength="120" autocomplete="name" placeholder="Ana Souza"></label>
+        <label>Telefone <input id="telefone" required maxlength="20" autocomplete="tel" placeholder="(71) 99999-0001"></label>
+        <button type="submit">Entrar</button>
+        <div id="erroEntrar" class="msg erro" hidden></div>
+    </form>
+
+    <section id="chat" class="cartao" hidden>
+        <div class="topo">
+            <span id="quem"></span>
+            <button id="sair" class="secundario" type="button">Trocar usuário</button>
+        </div>
+        <div id="mensagens" aria-live="polite"></div>
+        <form class="envio" id="envio">
+            <textarea id="texto" placeholder="Escreva sua mensagem… (Enter envia)" maxlength="2000" required></textarea>
+            <button type="submit" id="enviar">Enviar</button>
+        </form>
+    </section>
+</main>
+
+<script>
+    const $ = id => document.getElementById(id);
+    let usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+
+    async function api(metodo, url, corpo) {
+        const resp = await fetch(url, {
+            method: metodo,
+            headers: corpo ? {'Content-Type': 'application/json'} : {},
+            body: corpo ? JSON.stringify(corpo) : undefined
+        });
+        const dados = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+            const detalhes = (dados.detalhes || []).join('; ');
+            throw new Error((dados.mensagem || 'Erro ' + resp.status) + (detalhes ? ' — ' + detalhes : ''));
+        }
+        return dados;
+    }
+
+    function adicionar(classe, texto, meta) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + classe;
+        div.textContent = texto;
+        if (meta) {
+            const linha = document.createElement('div');
+            linha.className = 'meta';
+            const selo = document.createElement('span');
+            selo.className = 'selo ' + meta.modelo;
+            selo.textContent = meta.modelo === 'historico' ? 'histórico' : 'modelo ' + meta.modelo;
+            linha.appendChild(selo);
+            (meta.ferramentas || []).forEach(f => {
+                const t = document.createElement('span');
+                t.className = 'tool';
+                t.textContent = f + '()';
+                linha.appendChild(t);
+            });
+            div.appendChild(linha);
+        }
+        $('mensagens').appendChild(div);
+        $('mensagens').scrollTop = $('mensagens').scrollHeight;
+        return div;
+    }
+
+    async function abrirChat() {
+        $('entrar').hidden = true;
+        $('chat').hidden = false;
+        $('quem').textContent = `${usuario.nome} · tel. ${usuario.telefone} · id ${usuario.id}`;
+        $('mensagens').innerHTML = '';
+        try {
+            const historico = await api('GET', `/chat/${usuario.id}/historico`);
+            historico.forEach(m => m.autor === 'cliente'
+                ? adicionar('cliente', m.texto)
+                : adicionar('atendente', m.texto, {modelo: 'historico'}));
+            const aviso = document.createElement('div');
+            aviso.className = 'aviso';
+            aviso.textContent = historico.length
+                ? `— ${historico.length} mensagens recuperadas do banco —`
+                : 'Olá! Pergunte pelo cardápio, faça um pedido ou consulte o status.';
+            $('mensagens').appendChild(aviso);
+        } catch (e) {
+            sair();
+            return;
+        }
+        $('texto').focus();
+    }
+
+    function sair() {
+        localStorage.removeItem('usuario');
+        usuario = null;
+        $('chat').hidden = true;
+        $('entrar').hidden = false;
+    }
+
+    $('entrar').addEventListener('submit', async ev => {
+        ev.preventDefault();
+        $('erroEntrar').hidden = true;
+        try {
+            usuario = await api('POST', '/usuarios', {nome: $('nome').value, telefone: $('telefone').value});
+            localStorage.setItem('usuario', JSON.stringify(usuario));
+            abrirChat();
+        } catch (e) {
+            $('erroEntrar').textContent = e.message;
+            $('erroEntrar').hidden = false;
+        }
+    });
+
+    $('envio').addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const mensagem = $('texto').value.trim();
+        if (!mensagem) return;
+        $('texto').value = '';
+        adicionar('cliente', mensagem);
+        $('enviar').disabled = true;
+        const digitando = document.createElement('div');
+        digitando.className = 'digitando';
+        digitando.textContent = 'Atendente digitando…';
+        $('mensagens').appendChild(digitando);
+        try {
+            const r = await api('POST', '/chat', {usuarioId: usuario.id, mensagem});
+            digitando.remove();
+            adicionar('atendente', r.resposta, r);
+        } catch (e) {
+            digitando.remove();
+            adicionar('erro', e.message);
+        } finally {
+            $('enviar').disabled = false;
+            $('texto').focus();
+        }
+    });
+
+    $('texto').addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' && !ev.shiftKey) {
+            ev.preventDefault();
+            $('envio').requestSubmit();
+        }
+    });
+    $('sair').addEventListener('click', sair);
+
+    if (usuario) abrirChat();
+</script>
+</body>
+</html>
