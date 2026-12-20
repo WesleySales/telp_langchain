@@ -1,6 +1,6 @@
 package br.com.restaurante.services;
 
-import br.com.restaurante.entity.Usuario;
+import br.com.restaurante.entities.Usuario;
 import br.com.restaurante.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

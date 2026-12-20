@@ -1,6 +1,6 @@
 package br.com.restaurante.repository;
 
-import br.com.restaurante.entity.Usuario;
+import br.com.restaurante.entities.Usuario;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.SystemMessage;

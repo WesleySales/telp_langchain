@@ -1,4 +1,4 @@
-package br.com.restaurante.entity;
+package br.com.restaurante.entities;
 
 import jakarta.persistence.*;
 

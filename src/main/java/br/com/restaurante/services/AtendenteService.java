@@ -1,7 +1,7 @@
 package br.com.restaurante.services;
 
 import br.com.restaurante.dto.ChatRespostaDTO;
-import br.com.restaurante.entity.Usuario;
+import br.com.restaurante.entities.Usuario;
 import br.com.restaurante.repository.UsuarioRepository;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.service.Result;

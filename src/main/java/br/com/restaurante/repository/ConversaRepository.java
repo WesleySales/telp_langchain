@@ -1,6 +1,6 @@
 package br.com.restaurante.repository;
 
-import br.com.restaurante.entity.Conversa;
+import br.com.restaurante.entities.Conversa;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

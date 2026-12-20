@@ -48,7 +48,7 @@ class AplicacaoIntegracaoTest {
     @Test
     void historicoDeUsuarioNovoEhVazioEDeInexistenteDa404() throws Exception {
         Long id = usuarioRepository.findByTelefone("71988880002")
-                .orElseGet(() -> usuarioRepository.save(new br.com.restaurante.entity.Usuario("Davi", "71988880002")))
+                .orElseGet(() -> usuarioRepository.save(new br.com.restaurante.entities.Usuario("Davi", "71988880002")))
                 .getId();
 
         mvc.perform(get("/chat/" + id + "/historico")).andExpect(status().isOk()).andExpect(content().json("[]"));

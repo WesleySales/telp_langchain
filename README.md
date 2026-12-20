@@ -24,7 +24,7 @@ src/main/java/br/com/restaurante/
 │                  ModelosProperties, RoteadorProperties, OpenApiConfig
 ├── controllers/   UsuarioController, ChatController, TratadorDeErros
 ├── dto/           requisições e respostas da API, ItemSolicitadoDTO (parâmetro das tools), EnderecoDTO
-├── entity/        Usuario, Conversa, Prato, Pedido, ItemPedido, StatusPedido
+├── entities/      Usuario, Conversa, Prato, Pedido, ItemPedido, StatusPedido
 ├── repository/    repositórios Spring Data + JpaChatMemoryStore
 └── services/      Atendente (AI Service), AtendenteService, RoteadorModelos/RoteadorPorRegras, MemoriaPorTurnos,
                    RestauranteTools, PedidoService, CardapioService, ViaCepService, UsuarioService, HistoricoService

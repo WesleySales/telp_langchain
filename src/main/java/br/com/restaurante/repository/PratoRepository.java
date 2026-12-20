@@ -1,6 +1,6 @@
 package br.com.restaurante.repository;
 
-import br.com.restaurante.entity.Prato;
+import br.com.restaurante.entities.Prato;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

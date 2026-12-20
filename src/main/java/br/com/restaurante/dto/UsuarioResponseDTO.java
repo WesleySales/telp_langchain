@@ -1,6 +1,6 @@
 package br.com.restaurante.dto;
 
-import br.com.restaurante.entity.Usuario;
+import br.com.restaurante.entities.Usuario;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;

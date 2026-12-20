@@ -1,6 +1,6 @@
 package br.com.restaurante.repository;
 
-import br.com.restaurante.entity.Conversa;
+import br.com.restaurante.entities.Conversa;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ChatMessageDeserializer;
 import dev.langchain4j.data.message.ChatMessageSerializer;

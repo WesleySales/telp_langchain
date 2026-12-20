@@ -1,9 +1,9 @@
 package br.com.restaurante.services;
 
 import br.com.restaurante.dto.ItemSolicitadoDTO;
-import br.com.restaurante.entity.Pedido;
-import br.com.restaurante.entity.StatusPedido;
-import br.com.restaurante.entity.Usuario;
+import br.com.restaurante.entities.Pedido;
+import br.com.restaurante.entities.StatusPedido;
+import br.com.restaurante.entities.Usuario;
 import br.com.restaurante.repository.PedidoRepository;
 import br.com.restaurante.repository.UsuarioRepository;
 import dev.langchain4j.agent.tool.ToolSpecification;
