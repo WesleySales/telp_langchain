@@ -3,7 +3,7 @@ package br.com.restaurante.config;
 import br.com.restaurante.repository.JpaChatMemoryStore;
 import br.com.restaurante.services.Atendente;
 import br.com.restaurante.services.RestauranteTools;
-import br.com.restaurante.services.Atendentes;
+import br.com.restaurante.ai.AtendentesPorModelo;
 import br.com.restaurante.services.MemoriaPorTurnos;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.model.chat.ChatModel;
@@ -31,11 +31,11 @@ public class AtendenteConfig {
     }
 
     @Bean
-    public Atendentes atendentes(@Qualifier("modeloRapido") ChatModel modeloRapido,
+    public AtendentesPorModelo atendentes(@Qualifier("modeloRapido") ChatModel modeloRapido,
                                  @Qualifier("modeloForte") ChatModel modeloForte,
                                  RestauranteTools tools,
                                  ChatMemoryProvider memoria) {
-        return new Atendentes(
+        return new AtendentesPorModelo(
                 criar(modeloRapido, tools, memoria),
                 criar(modeloForte, tools, memoria));
     }

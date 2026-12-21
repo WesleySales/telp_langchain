@@ -1,5 +1,6 @@
 package br.com.restaurante.services;
 
+import br.com.restaurante.ai.AtendentesPorModelo;
 import br.com.restaurante.dto.ChatRespostaDTO;
 import br.com.restaurante.entities.Usuario;
 import br.com.restaurante.repository.UsuarioRepository;
@@ -24,14 +25,14 @@ public class AtendenteService {
 
     private static final Logger log = LoggerFactory.getLogger(AtendenteService.class);
 
-    private final Atendentes atendentes;
+    private final AtendentesPorModelo atendentes;
     private final RoteadorModelos roteador;
     private final UsuarioRepository usuarioRepository;
     private final ChatMemoryStore memoria;
     /** Uma mensagem por vez por usuário, para duas requisições simultâneas não sobrescreverem a memória. */
     private final Map<Long, Object> travas = new ConcurrentHashMap<>();
 
-    public AtendenteService(Atendentes atendentes, RoteadorModelos roteador,
+    public AtendenteService(AtendentesPorModelo atendentes, RoteadorModelos roteador,
                             UsuarioRepository usuarioRepository, ChatMemoryStore memoria) {
         this.atendentes = atendentes;
         this.roteador = roteador;

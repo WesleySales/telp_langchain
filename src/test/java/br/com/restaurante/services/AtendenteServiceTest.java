@@ -1,5 +1,6 @@
 package br.com.restaurante.services;
 
+import br.com.restaurante.ai.AtendentesPorModelo;
 import br.com.restaurante.config.AtendenteConfig;
 import br.com.restaurante.config.RoteadorProperties;
 import br.com.restaurante.dto.ChatRespostaDTO;
@@ -66,7 +67,7 @@ class AtendenteServiceTest {
         rapido = new ModeloRoteirizado("rapido");
         forte = new ModeloRoteirizado("forte");
         ChatMemoryProvider memoria = new AtendenteConfig().chatMemoryProvider(store, 20);
-        Atendentes atendentes = new Atendentes(
+        AtendentesPorModelo atendentes = new AtendentesPorModelo(
                 AtendenteConfig.criar(rapido, tools, memoria),
                 AtendenteConfig.criar(forte, tools, memoria));
         RoteadorModelos roteador = new RoteadorPorRegras(new RoteadorProperties(200, List.of("trocar", "reclama")));

@@ -1,11 +1,14 @@
-package br.com.restaurante.services;
+package br.com.restaurante.ai;
+
+import br.com.restaurante.services.Atendente;
+import br.com.restaurante.services.TipoModelo;
 
 import java.util.Objects;
 
 /** As duas instâncias do atendente, uma por modelo. */
-public record Atendentes(Atendente rapido, Atendente forte) {
+public record AtendentesPorModelo(Atendente rapido, Atendente forte) {
 
-    public Atendentes {
+    public AtendentesPorModelo {
         Objects.requireNonNull(rapido, "rapido");
         Objects.requireNonNull(forte, "forte");
     }
