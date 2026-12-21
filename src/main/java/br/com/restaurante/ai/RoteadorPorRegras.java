@@ -1,6 +1,7 @@
-package br.com.restaurante.services;
+package br.com.restaurante.ai;
 
 import br.com.restaurante.config.RoteadorProperties;
+import br.com.restaurante.services.Textos;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

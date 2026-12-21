@@ -7,9 +7,9 @@ O projeto demonstra três recursos do LangChain4j:
 
 | Recurso | Onde está |
 |---|---|
-| **Chamada de funções**: métodos `@Tool` que o modelo decide chamar | `services/RestauranteTools.java` |
-| **Roteamento entre modelos**: mensagens simples vão para o modelo rápido; reclamações, alterações e mensagens longas vão para o forte | `services/RoteadorModelos.java`, `services/RoteadorPorRegras.java` |
-| **Memória persistente por usuário**: histórico no banco, recarregado em nova sessão ou após reiniciar, e compartilhado pelos dois modelos | `repository/JpaChatMemoryStore.java`, `services/MemoriaPorTurnos.java`, `config/AtendenteConfig.java` |
+| **Chamada de funções**: métodos `@Tool` que o modelo decide chamar | `ai/RestauranteTools.java` |
+| **Roteamento entre modelos**: mensagens simples vão para o modelo rápido; reclamações, alterações e mensagens longas vão para o forte | `ai/RoteadorModelos.java`, `ai/RoteadorPorRegras.java` |
+| **Memória persistente por usuário**: histórico no banco, recarregado em nova sessão ou após reiniciar, e compartilhado pelos dois modelos | `repository/JpaChatMemoryStore.java`, `ai/MemoriaPorTurnos.java`, `config/AtendenteConfig.java` |
 
 **Stack:** Java 21, Spring Boot 3.5.16, LangChain4j 1.25.0 (módulos Google Gemini e OpenAI), Spring Data JPA, H2 em arquivo,
 springdoc-openapi (Swagger) 2.10.2 e Maven (com wrapper, sem precisar instalar o Maven).
@@ -20,14 +20,15 @@ springdoc-openapi (Swagger) 2.10.2 e Maven (com wrapper, sem precisar instalar o
 
 ```
 src/main/java/br/com/restaurante/
+├── ai/            LangChain4j: Atendente (AI Service), AtendentesPorModelo, RoteadorModelos/RoteadorPorRegras,
+│                  TipoModelo, MemoriaPorTurnos, RestauranteTools
 ├── config/        ModelosConfig (modelos rápido e forte), AtendenteConfig (AI Services + memória),
 │                  ModelosProperties, RoteadorProperties, OpenApiConfig
 ├── controllers/   UsuarioController, ChatController, TratadorDeErros
 ├── dto/           requisições e respostas da API, ItemSolicitadoDTO (parâmetro das tools), EnderecoDTO
 ├── entities/      Usuario, Conversa, Prato, Pedido, ItemPedido, StatusPedido
 ├── repository/    repositórios Spring Data + JpaChatMemoryStore
-└── services/      Atendente (AI Service), AtendenteService, RoteadorModelos/RoteadorPorRegras, MemoriaPorTurnos,
-                   RestauranteTools, PedidoService, CardapioService, ViaCepService, UsuarioService, HistoricoService
+└── services/      AtendenteService, PedidoService, CardapioService, ViaCepService, UsuarioService, HistoricoService
 src/main/resources/
 ├── application.yml
 ├── data.sql       10 pratos baianos

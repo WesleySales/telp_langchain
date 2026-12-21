@@ -1,4 +1,4 @@
-package br.com.restaurante.services;
+package br.com.restaurante.ai;
 
 import br.com.restaurante.dto.ItemSolicitadoDTO;
 import br.com.restaurante.entities.Pedido;
@@ -6,6 +6,9 @@ import br.com.restaurante.entities.StatusPedido;
 import br.com.restaurante.entities.Usuario;
 import br.com.restaurante.repository.PedidoRepository;
 import br.com.restaurante.repository.UsuarioRepository;
+import br.com.restaurante.services.CardapioService;
+import br.com.restaurante.services.PedidoService;
+import br.com.restaurante.services.ViaCepService;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.agent.tool.ToolSpecifications;
 import org.junit.jupiter.api.BeforeEach;

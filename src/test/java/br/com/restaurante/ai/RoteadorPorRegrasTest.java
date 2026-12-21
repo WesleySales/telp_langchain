@@ -1,4 +1,4 @@
-package br.com.restaurante.services;
+package br.com.restaurante.ai;
 
 import br.com.restaurante.config.RoteadorProperties;
 import org.junit.jupiter.api.Test;

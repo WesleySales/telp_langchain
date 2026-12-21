@@ -1,4 +1,4 @@
-package br.com.restaurante.services;
+package br.com.restaurante.ai;
 
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.data.message.AiMessage;

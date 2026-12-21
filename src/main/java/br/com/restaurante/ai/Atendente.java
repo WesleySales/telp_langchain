@@ -1,4 +1,4 @@
-package br.com.restaurante.services;
+package br.com.restaurante.ai;
 
 import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.Result;
@@ -6,10 +6,6 @@ import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.V;
 
-/**
- * AI Service do atendente. O LangChain4j gera a implementação; existem duas instâncias
- * (modelo rápido e modelo forte) com as mesmas ferramentas e a mesma memória.
- */
 public interface Atendente {
 
     @SystemMessage("""

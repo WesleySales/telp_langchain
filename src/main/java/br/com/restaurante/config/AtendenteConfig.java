@@ -1,10 +1,10 @@
 package br.com.restaurante.config;
 
-import br.com.restaurante.repository.JpaChatMemoryStore;
-import br.com.restaurante.services.Atendente;
-import br.com.restaurante.services.RestauranteTools;
+import br.com.restaurante.ai.Atendente;
 import br.com.restaurante.ai.AtendentesPorModelo;
-import br.com.restaurante.services.MemoriaPorTurnos;
+import br.com.restaurante.ai.MemoriaPorTurnos;
+import br.com.restaurante.ai.RestauranteTools;
+import br.com.restaurante.repository.JpaChatMemoryStore;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.service.AiServices;

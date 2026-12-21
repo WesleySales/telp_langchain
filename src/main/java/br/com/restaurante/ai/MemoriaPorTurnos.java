@@ -1,4 +1,4 @@
-package br.com.restaurante.services;
+package br.com.restaurante.ai;
 
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.SystemMessage;

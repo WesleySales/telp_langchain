@@ -1,15 +1,4 @@
-package br.com.restaurante.services;
-
-import br.com.restaurante.dto.ItemSolicitadoDTO;
-import br.com.restaurante.entities.ItemPedido;
-import br.com.restaurante.entities.Pedido;
-import br.com.restaurante.entities.Prato;
-import dev.langchain4j.agent.tool.P;
-import dev.langchain4j.agent.tool.Tool;
-import dev.langchain4j.agent.tool.ToolMemoryId;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
+package br.com.restaurante.ai;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -18,16 +7,23 @@ import java.util.Locale;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-/**
- * Ferramentas que o modelo pode chamar.
- * <p>
- * O id do usuário chega por {@link ToolMemoryId}: é o mesmo {@code @MemoryId} da conversa, preenchido
- * pela aplicação. Ele não aparece no schema enviado ao modelo, então o cliente não consegue
- * agir em nome de outro usuário digitando um id.
- * <p>
- * Esta classe não tem {@code @Transactional} de propósito: o LangChain4j procura os {@code @Tool}
- * por reflexão, e um proxy do Spring esconderia as anotações. As transações ficam nos serviços.
- */
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import br.com.restaurante.dto.ItemSolicitadoDTO;
+import br.com.restaurante.entities.ItemPedido;
+import br.com.restaurante.entities.Pedido;
+import br.com.restaurante.entities.Prato;
+import br.com.restaurante.services.CardapioService;
+import br.com.restaurante.services.PedidoService;
+import br.com.restaurante.services.RegraNegocioException;
+import br.com.restaurante.services.ViaCepService;
+import dev.langchain4j.agent.tool.P;
+import dev.langchain4j.agent.tool.Tool;
+import dev.langchain4j.agent.tool.ToolMemoryId;
+
+
 @Component
 public class RestauranteTools {
 

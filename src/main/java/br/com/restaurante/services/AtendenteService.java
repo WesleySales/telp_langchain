@@ -1,13 +1,15 @@
 package br.com.restaurante.services;
 
+import br.com.restaurante.ai.Atendente;
 import br.com.restaurante.ai.AtendentesPorModelo;
+import br.com.restaurante.ai.RoteadorModelos;
 import br.com.restaurante.dto.ChatRespostaDTO;
 import br.com.restaurante.entities.Usuario;
 import br.com.restaurante.repository.UsuarioRepository;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.service.Result;
-import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import dev.langchain4j.service.tool.ToolExecution;
+import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

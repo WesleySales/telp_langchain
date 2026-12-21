@@ -1,8 +1,5 @@
 package br.com.restaurante.ai;
 
-import br.com.restaurante.services.Atendente;
-import br.com.restaurante.services.TipoModelo;
-
 import java.util.Objects;
 
 /** As duas instâncias do atendente, uma por modelo. */

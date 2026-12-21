@@ -66,7 +66,7 @@ ChatController → AtendenteService
 ```
 
 > "Stack: Java 21, Spring Boot 3, Spring Data JPA, H2 em arquivo, LangChain4j 1.25, Swagger para documentar a
-> API. O código está dividido em `controllers`, `services`, `repository`, `entities`, `dto` e `config`."
+> API. O código está dividido em `ai` (tudo que é LangChain4j), `controllers`, `services`, `repository`, `entities`, `dto` e `config`."
 
 ## 4. Os 3 recursos no código (3 min)
 

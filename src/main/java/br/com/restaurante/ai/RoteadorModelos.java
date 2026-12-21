@@ -1,4 +1,4 @@
-package br.com.restaurante.services;
+package br.com.restaurante.ai;
 
 /**
  * Decide qual modelo atende uma mensagem. A implementação atual é por regras

@@ -1,6 +1,9 @@
 package br.com.restaurante.services;
 
 import br.com.restaurante.ai.AtendentesPorModelo;
+import br.com.restaurante.ai.RestauranteTools;
+import br.com.restaurante.ai.RoteadorModelos;
+import br.com.restaurante.ai.RoteadorPorRegras;
 import br.com.restaurante.config.AtendenteConfig;
 import br.com.restaurante.config.RoteadorProperties;
 import br.com.restaurante.dto.ChatRespostaDTO;
