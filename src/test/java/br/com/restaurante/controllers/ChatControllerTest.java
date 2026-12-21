@@ -3,7 +3,6 @@ package br.com.restaurante.controllers;
 import br.com.restaurante.dto.ChatRespostaDTO;
 import br.com.restaurante.dto.MensagemHistoricoDTO;
 import br.com.restaurante.services.AtendenteService;
-import br.com.restaurante.services.HistoricoService;
 import br.com.restaurante.services.UsuarioNaoEncontradoException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,8 +30,6 @@ class ChatControllerTest {
     MockMvc mvc;
     @MockitoBean
     AtendenteService atendenteService;
-    @MockitoBean
-    HistoricoService historicoService;
 
     @Test
     void devolveRespostaModeloEFerramentas() throws Exception {
@@ -83,7 +80,7 @@ class ChatControllerTest {
 
     @Test
     void devolveHistorico() throws Exception {
-        when(historicoService.historico(1L)).thenReturn(List.of(
+        when(atendenteService.historico(1L)).thenReturn(List.of(
                 new MensagemHistoricoDTO("cliente", "oi"), new MensagemHistoricoDTO("atendente", "Olá!")));
 
         mvc.perform(get("/chat/1/historico"))

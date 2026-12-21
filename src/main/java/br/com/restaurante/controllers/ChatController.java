@@ -4,7 +4,6 @@ import br.com.restaurante.dto.ChatRequestDTO;
 import br.com.restaurante.dto.ChatRespostaDTO;
 import br.com.restaurante.dto.MensagemHistoricoDTO;
 import br.com.restaurante.services.AtendenteService;
-import br.com.restaurante.services.HistoricoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -18,11 +17,9 @@ import java.util.List;
 public class ChatController {
 
     private final AtendenteService atendenteService;
-    private final HistoricoService historicoService;
 
-    public ChatController(AtendenteService atendenteService, HistoricoService historicoService) {
+    public ChatController(AtendenteService atendenteService) {
         this.atendenteService = atendenteService;
-        this.historicoService = historicoService;
     }
 
     @PostMapping
@@ -35,6 +32,6 @@ public class ChatController {
     @GetMapping("/{usuarioId}/historico")
     @Operation(summary = "Histórico salvo", description = "Mensagens do cliente e do atendente guardadas na memória persistente.")
     public List<MensagemHistoricoDTO> historico(@PathVariable Long usuarioId) {
-        return historicoService.historico(usuarioId);
+        return atendenteService.historico(usuarioId);
     }
 }

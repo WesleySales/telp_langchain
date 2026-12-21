@@ -28,7 +28,7 @@ src/main/java/br/com/restaurante/
 ├── dto/           requisições e respostas da API, ItemSolicitadoDTO (parâmetro das tools), EnderecoDTO
 ├── entities/      Usuario, Conversa, Prato, Pedido, ItemPedido, StatusPedido
 ├── repository/    repositórios Spring Data + JpaChatMemoryStore
-└── services/      AtendenteService, PedidoService, CardapioService, ViaCepService, UsuarioService, HistoricoService
+└── services/      AtendenteService, PedidoService, CardapioService, ViaCepService, UsuarioService
 src/main/resources/
 ├── application.yml
 ├── data.sql       10 pratos baianos

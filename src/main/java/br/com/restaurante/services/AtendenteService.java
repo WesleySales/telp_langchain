@@ -4,9 +4,12 @@ import br.com.restaurante.ai.Atendente;
 import br.com.restaurante.ai.AtendentesPorModelo;
 import br.com.restaurante.ai.RoteadorModelos;
 import br.com.restaurante.dto.ChatRespostaDTO;
+import br.com.restaurante.dto.MensagemHistoricoDTO;
 import br.com.restaurante.entities.Usuario;
 import br.com.restaurante.repository.UsuarioRepository;
+import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
+import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.service.Result;
 import dev.langchain4j.service.tool.ToolExecution;
 import dev.langchain4j.store.memory.chat.ChatMemoryStore;
@@ -14,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Recebe a mensagem do cliente, escolhe o modelo pelo roteador, chama o atendente
  * e registra no log: usuário, modelo escolhido e ferramentas chamadas.
+ * Também devolve o histórico legível da conversa, que a página mostra quando o usuário volta.
  */
 @Service
 public class AtendenteService {
@@ -78,6 +83,22 @@ public class AtendenteService {
         }
 
         return new ChatRespostaDTO(resultado.content(), decisao.modelo().rotulo(), ferramentas);
+    }
+
+    public List<MensagemHistoricoDTO> historico(Long usuarioId) {
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new UsuarioNaoEncontradoException(usuarioId);
+        }
+        List<MensagemHistoricoDTO> mensagens = new ArrayList<>();
+        for (ChatMessage mensagem : memoria.getMessages(usuarioId)) {
+            if (mensagem instanceof UserMessage usuario && usuario.hasSingleText()) {
+                mensagens.add(new MensagemHistoricoDTO("cliente", usuario.singleText()));
+            } else if (mensagem instanceof AiMessage ia && ia.text() != null && !ia.text().isBlank()) {
+                mensagens.add(new MensagemHistoricoDTO("atendente", ia.text()));
+            }
+            // Mensagens de sistema e resultados de ferramentas ficam de fora.
+        }
+        return mensagens;
     }
 
     private static String resumir(String texto) {
