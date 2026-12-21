@@ -27,7 +27,7 @@ public class RoteadorPorRegras implements RoteadorModelos {
     public RoteadorPorRegras(RoteadorProperties properties) {
         this.tamanhoMaximoSimples = properties.tamanhoMaximoSimples();
         this.palavrasChave = properties.palavrasChaveComplexas().stream()
-                .map(RoteadorPorRegras::normalizar)
+                .map(Textos::normalizar)
                 .filter(p -> !p.isBlank())
                 .toList();
     }
@@ -40,7 +40,7 @@ public class RoteadorPorRegras implements RoteadorModelos {
             return new Decisao(TipoModelo.FORTE, "mensagem longa (" + texto.length() + " caracteres)");
         }
 
-        for (String palavra : NAO_PALAVRA.split(normalizar(texto))) {
+        for (String palavra : NAO_PALAVRA.split(Textos.normalizar(texto))) {
             for (String chave : palavrasChave) {
                 if (!palavra.isEmpty() && palavra.startsWith(chave)) {
                     return new Decisao(TipoModelo.FORTE, "palavra-chave '" + chave + "' em '" + palavra + "'");
@@ -49,9 +49,5 @@ public class RoteadorPorRegras implements RoteadorModelos {
         }
 
         return new Decisao(TipoModelo.RAPIDO, "mensagem simples");
-    }
-
-    private static String normalizar(String texto) {
-        return Textos.normalizar(texto);
     }
 }
