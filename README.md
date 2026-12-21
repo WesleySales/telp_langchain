@@ -27,6 +27,7 @@ src/main/java/br/com/restaurante/
 ├── controllers/   UsuarioController, ChatController, TratadorDeErros
 ├── dto/           requisições e respostas da API, ItemSolicitadoDTO (parâmetro das tools), EnderecoDTO
 ├── entities/      Usuario, Conversa, Prato, Pedido, ItemPedido, StatusPedido
+├── exceptions/    RegraNegocioException, UsuarioNaoEncontradoException
 ├── repository/    repositórios Spring Data + JpaChatMemoryStore
 └── services/      AtendenteService, PedidoService, CardapioService, ViaCepService, UsuarioService
 src/main/resources/

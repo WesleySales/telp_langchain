@@ -8,6 +8,7 @@ import br.com.restaurante.config.AtendenteConfig;
 import br.com.restaurante.config.RoteadorProperties;
 import br.com.restaurante.dto.ChatRespostaDTO;
 import br.com.restaurante.entities.Usuario;
+import br.com.restaurante.exceptions.UsuarioNaoEncontradoException;
 import br.com.restaurante.repository.ConversaRepository;
 import br.com.restaurante.repository.JpaChatMemoryStore;
 import br.com.restaurante.repository.PedidoRepository;

@@ -1,5 +1,6 @@
 package br.com.restaurante.ai;
 
+import br.com.restaurante.exceptions.RegraNegocioException;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.List;
@@ -17,7 +18,6 @@ import br.com.restaurante.entities.Pedido;
 import br.com.restaurante.entities.Prato;
 import br.com.restaurante.services.CardapioService;
 import br.com.restaurante.services.PedidoService;
-import br.com.restaurante.services.RegraNegocioException;
 import br.com.restaurante.services.ViaCepService;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;

@@ -1,6 +1,7 @@
 package br.com.restaurante.services;
 
 import br.com.restaurante.entities.Prato;
+import br.com.restaurante.exceptions.RegraNegocioException;
 import br.com.restaurante.repository.PratoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -2,8 +2,8 @@ package br.com.restaurante.controllers;
 
 import br.com.restaurante.dto.ChatRespostaDTO;
 import br.com.restaurante.dto.MensagemHistoricoDTO;
+import br.com.restaurante.exceptions.UsuarioNaoEncontradoException;
 import br.com.restaurante.services.AtendenteService;
-import br.com.restaurante.services.UsuarioNaoEncontradoException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;

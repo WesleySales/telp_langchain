@@ -1,7 +1,7 @@
 package br.com.restaurante.controllers;
 
 import br.com.restaurante.dto.ErroDTO;
-import br.com.restaurante.services.UsuarioNaoEncontradoException;
+import br.com.restaurante.exceptions.UsuarioNaoEncontradoException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

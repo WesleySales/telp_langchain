@@ -1,4 +1,4 @@
-package br.com.restaurante.services;
+package br.com.restaurante.exceptions;
 
 public class UsuarioNaoEncontradoException extends RuntimeException {
 

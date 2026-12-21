@@ -6,6 +6,7 @@ import br.com.restaurante.ai.RoteadorModelos;
 import br.com.restaurante.dto.ChatRespostaDTO;
 import br.com.restaurante.dto.MensagemHistoricoDTO;
 import br.com.restaurante.entities.Usuario;
+import br.com.restaurante.exceptions.UsuarioNaoEncontradoException;
 import br.com.restaurante.repository.UsuarioRepository;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
