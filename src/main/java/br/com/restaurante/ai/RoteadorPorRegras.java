@@ -1,21 +1,13 @@
 package br.com.restaurante.ai;
 
-import br.com.restaurante.config.RoteadorProperties;
-import br.com.restaurante.services.Textos;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.regex.Pattern;
 
-/**
- * Roteamento por regras simples:
- * <ul>
- *   <li>mensagem longa (acima de {@code roteador.tamanho-maximo-simples} caracteres) → modelo forte;</li>
- *   <li>alguma palavra começa com uma palavra-chave de reclamação/alteração → modelo forte;</li>
- *   <li>caso contrário → modelo rápido.</li>
- * </ul>
- * A comparação ignora maiúsculas e acentos.
- */
+import org.springframework.stereotype.Service;
+
+import br.com.restaurante.config.RoteadorProperties;
+import br.com.restaurante.services.Textos;
+
 @Service
 public class RoteadorPorRegras implements RoteadorModelos {
 

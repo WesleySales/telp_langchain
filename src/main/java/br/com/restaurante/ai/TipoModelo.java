@@ -1,6 +1,5 @@
 package br.com.restaurante.ai;
 
-/** Os dois modelos disponíveis. O valor em minúsculas é o que a API devolve no campo "modelo". */
 public enum TipoModelo {
     RAPIDO,
     FORTE;
